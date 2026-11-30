@@ -6,9 +6,6 @@ class ResponsiveLayout {
   static double screenWidth(BuildContext context) =>
       MediaQuery.sizeOf(context).width;
 
-  static bool getTabletLayout(BuildContext context) =>
-      screenWidth(context) >= 700;
-
   static double scale(BuildContext context) =>
       (screenWidth(context) / 600).clamp(1.0, 1.25).toDouble();
 
