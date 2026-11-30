@@ -7,6 +7,7 @@ import '../services/api_client.dart';
 import '../services/localizacao_service.dart';
 import '../style/colors.dart';
 import '../style/home_style.dart';
+import '../widgets/responsive_layout.dart';
 import 'produtos_backend_page.dart';
 
 class HomeBackendPage extends StatefulWidget {
@@ -225,6 +226,7 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
     final userName = _api.currentUser?.name.split(' ').first ?? 'bem-vindo';
     final marketRankings = _marketRankings;
     final productDeals = _featuredProductDeals;
+    final pagePadding = ResponsiveLayout.pagePadding(context);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -235,7 +237,7 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
             children: [
               _buildHeader(userName),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                padding: EdgeInsets.fromLTRB(pagePadding, 20, pagePadding, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -272,7 +274,12 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
 
   Widget _buildHeader(String name) => Container(
     width: double.infinity,
-    padding: HomeStyle.headerPadding,
+    padding: EdgeInsets.fromLTRB(
+      ResponsiveLayout.pagePadding(context),
+      16,
+      ResponsiveLayout.pagePadding(context),
+      24,
+    ),
     decoration: HomeStyle.headerDecoration,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,23 +371,26 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
     ),
   );
 
-  Widget _buildSectionHeader(String title, String actionLabel) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      Text(
-        title,
-        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-      ),
-      Text(
-        actionLabel,
-        style: const TextStyle(
-          color: AppColors.primaryGreen,
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
+  Widget _buildSectionHeader(String title, String actionLabel) {
+    final scale = ResponsiveLayout.scale(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: TextStyle(fontSize: 17 * scale, fontWeight: FontWeight.bold),
         ),
-      ),
-    ],
-  );
+        Text(
+          actionLabel,
+          style: TextStyle(
+            color: AppColors.primaryGreen,
+            fontWeight: FontWeight.w600,
+            fontSize: 13 * scale,
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _buildMarketComparisonHeader() => Row(
     children: [
@@ -415,12 +425,13 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
 
   Widget _buildCategoriesList() {
     if (_categories.isEmpty) return const Text('Nenhuma categoria cadastrada.');
+    final scale = ResponsiveLayout.scale(context);
     return SizedBox(
-      height: 84,
+      height: 84 * scale,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => SizedBox(width: 12 * scale),
         itemBuilder: (context, index) {
           final category = _categories[index];
           final colors = const [
@@ -432,29 +443,32 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
           ];
           return InkWell(
             onTap: () => _openCategory(category.name),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16 * scale),
             child: SizedBox(
-              width: 70,
+              width: 70 * scale,
               child: Column(
                 children: [
                   Container(
-                    width: 56,
-                    height: 56,
+                    width: 56 * scale,
+                    height: 56 * scale,
                     decoration: HomeStyle.categoryIconDecoration(
                       colors[index % colors.length],
                     ),
                     child: Icon(
                       _categoryIcon(category.name),
                       color: AppColors.textPrimary,
+                      size: 24 * scale,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6 * scale),
                   Text(
                     category.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: HomeStyle.categoryLabelStyle,
+                    style: HomeStyle.categoryLabelStyle.copyWith(
+                      fontSize: 12 * scale,
+                    ),
                   ),
                 ],
               ),
@@ -466,6 +480,7 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
   }
 
   Widget _buildMarketRankingList(List<_MarketAverage> rankings) {
+    final scale = ResponsiveLayout.scale(context);
     final topMarkets = rankings.take(3).toList();
     if (topMarkets.isEmpty) {
       return Column(
@@ -485,12 +500,12 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
         for (var index = 0; index < topMarkets.length; index++) ...[
           if (index > 0) const Divider(height: 1, indent: 44),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: EdgeInsets.symmetric(vertical: 10 * scale),
             child: Row(
               children: [
                 Container(
-                  width: 32,
-                  height: 32,
+                  width: 32 * scale,
+                  height: 32 * scale,
                   decoration: BoxDecoration(
                     color: index == 0
                         ? AppColors.bestPriceBackground
@@ -508,7 +523,7 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12 * scale),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -517,22 +532,28 @@ class _HomeBackendPageState extends State<HomeBackendPage> {
                         topMarkets[index].name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14 * scale,
+                        ),
                       ),
                       Text(
                         'Média de ${topMarkets[index].offerCount} preços',
-                        style: const TextStyle(
-                          fontSize: 12,
+                        style: TextStyle(
+                          fontSize: 12 * scale,
                           color: AppColors.textSecondary,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8 * scale),
                 Text(
                   _formatPrice(topMarkets[index].average),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14 * scale,
+                  ),
                 ),
               ],
             ),
@@ -798,6 +819,7 @@ class _FeaturedProductCarouselState extends State<_FeaturedProductCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    final scale = ResponsiveLayout.scale(context);
     if (widget.deals.isEmpty) {
       return const Text(
         'Ainda não há produtos com preços disponíveis.',
@@ -813,7 +835,7 @@ class _FeaturedProductCarouselState extends State<_FeaturedProductCarousel> {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 118,
+          height: 118 * scale,
           child: PageView.builder(
             controller: _controller,
             itemCount: widget.deals.length,
@@ -848,13 +870,15 @@ class _FeaturedProductCard extends StatelessWidget {
   const _FeaturedProductCard({required this.deal});
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
+  Widget build(BuildContext context) {
+    final scale = ResponsiveLayout.scale(context);
+    return Container(
+    padding: EdgeInsets.all(14 * scale),
     decoration: HomeStyle.cardDecoration,
     child: Row(
       children: [
         _ProductImage(imageUrl: deal.product.imageUrl),
-        const SizedBox(width: 12),
+        SizedBox(width: 12 * scale),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -864,8 +888,8 @@ class _FeaturedProductCard extends StatelessWidget {
                 deal.product.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15,
+                style: TextStyle(
+                  fontSize: 15 * scale,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -874,8 +898,8 @@ class _FeaturedProductCard extends StatelessWidget {
                   deal.product.brand!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: TextStyle(
+                    fontSize: 12 * scale,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -893,16 +917,16 @@ class _FeaturedProductCard extends StatelessWidget {
                       deal.offer.marketName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
+                      style: TextStyle(
+                        fontSize: 12 * scale,
                         color: AppColors.textSecondary,
                       ),
                     ),
                   ),
                   Text(
                     'R\$ ${deal.offer.price.toStringAsFixed(2).replaceAll('.', ',')}',
-                    style: const TextStyle(
-                      fontSize: 15,
+                    style: TextStyle(
+                      fontSize: 15 * scale,
                       fontWeight: FontWeight.bold,
                       color: AppColors.bestPriceGreen,
                     ),
@@ -914,7 +938,8 @@ class _FeaturedProductCard extends StatelessWidget {
         ),
       ],
     ),
-  );
+    );
+  }
 }
 
 class _ProductImage extends StatelessWidget {
@@ -924,10 +949,11 @@ class _ProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scale = ResponsiveLayout.scale(context);
     final url = imageUrl;
     final fallback = Container(
-      width: 64,
-      height: 64,
+      width: 64 * scale,
+      height: 64 * scale,
       decoration: BoxDecoration(
         color: AppColors.bestPriceBackground,
         borderRadius: BorderRadius.circular(12),
@@ -943,8 +969,8 @@ class _ProductImage extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: Image.network(
         url,
-        width: 64,
-        height: 64,
+        width: 64 * scale,
+        height: 64 * scale,
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => fallback,
       ),

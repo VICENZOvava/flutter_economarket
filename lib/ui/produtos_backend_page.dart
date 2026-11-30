@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../style/colors.dart';
 import '../style/produtos_style.dart';
+import '../widgets/responsive_layout.dart';
 
 class ProdutosBackendPage extends StatefulWidget {
   final String? initialCategory;
@@ -104,6 +105,8 @@ class _ProdutosBackendPageState extends State<ProdutosBackendPage> {
   @override
   Widget build(BuildContext context) {
     final products = _filteredProducts;
+    final pagePadding = ResponsiveLayout.pagePadding(context);
+    final scale = ResponsiveLayout.scale(context);
     return Scaffold(
       backgroundColor: AppColors.cardWhite,
       body: SafeArea(
@@ -111,7 +114,7 @@ class _ProdutosBackendPageState extends State<ProdutosBackendPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: EdgeInsets.fromLTRB(pagePadding, 12, pagePadding, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -129,10 +132,12 @@ class _ProdutosBackendPageState extends State<ProdutosBackendPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Produtos',
-                          style: ProdutosStyle.titleStyle,
+                          style: ProdutosStyle.titleStyle.copyWith(
+                            fontSize: 24 * scale,
+                          ),
                         ),
                       ),
                     ],
@@ -140,14 +145,16 @@ class _ProdutosBackendPageState extends State<ProdutosBackendPage> {
                   const SizedBox(height: 4),
                   Text(
                     '${products.length} ${products.length == 1 ? 'produto encontrado' : 'produtos encontrados'}',
-                    style: ProdutosStyle.subtitleStyle,
+                    style: ProdutosStyle.subtitleStyle.copyWith(
+                      fontSize: 13 * scale,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14 * scale),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: pagePadding),
               child: TextField(
                 controller: _searchController,
                 onChanged: (_) => setState(() {}),
@@ -157,41 +164,43 @@ class _ProdutosBackendPageState extends State<ProdutosBackendPage> {
             const SizedBox(height: 14),
             if (!_loading && _error == null && _categories.length > 1)
               SizedBox(
-                height: 38,
+                height: 38 * scale,
                 child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.symmetric(horizontal: pagePadding),
                   scrollDirection: Axis.horizontal,
                   itemCount: _categories.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => SizedBox(width: 8 * scale),
                   itemBuilder: (context, index) {
                     final category = _categories[index];
                     final active = category == _selectedCategory;
                     return GestureDetector(
                       onTap: () => setState(() => _selectedCategory = category),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: EdgeInsets.symmetric(horizontal: 16 * scale),
                         alignment: Alignment.center,
                         decoration: ProdutosStyle.categoryChipDecoration(
                           active,
                         ),
                         child: Text(
                           category,
-                          style: ProdutosStyle.categoryChipTextStyle(active),
+                          style: ProdutosStyle.categoryChipTextStyle(
+                            active,
+                          ).copyWith(fontSize: 12 * scale),
                         ),
                       ),
                     );
                   },
                 ),
               ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10 * scale),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: pagePadding),
               child: Row(
                 children: [
                   const Text('Ordenar:', style: ProdutosStyle.sortLabelStyle),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8 * scale),
                   _sortChip('Menor preço', false),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8 * scale),
                   _sortChip('Maior desconto', true),
                 ],
               ),
@@ -229,14 +238,16 @@ class _ProdutosBackendPageState extends State<ProdutosBackendPage> {
         ),
       );
     }
+    final columns = ResponsiveLayout.productGridColumns(context);
+    final pagePadding = ResponsiveLayout.pagePadding(context);
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 20),
       itemCount: products.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 0.62,
+        childAspectRatio: columns == 2 ? 0.62 : 0.78,
       ),
       itemBuilder: (context, index) => _ProductCard(
         product: products[index],

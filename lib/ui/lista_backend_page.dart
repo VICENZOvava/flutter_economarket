@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../style/colors.dart';
 import '../style/lista_style.dart';
+import '../widgets/responsive_layout.dart';
 
 class ListaBackendPage extends StatefulWidget {
   const ListaBackendPage({super.key});
@@ -260,6 +261,8 @@ class _ListaBackendPageState extends State<ListaBackendPage> {
 
   @override
   Widget build(BuildContext context) {
+    final pagePadding = ResponsiveLayout.pagePadding(context);
+    final scale = ResponsiveLayout.scale(context);
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -293,17 +296,23 @@ class _ListaBackendPageState extends State<ListaBackendPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: EdgeInsets.fromLTRB(pagePadding, 12, pagePadding, 0),
               child: _buildHeader(),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16 * scale),
             Expanded(
               child: _items.isEmpty
                   ? _buildEmptyState()
                   : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      padding: EdgeInsets.fromLTRB(
+                        pagePadding,
+                        0,
+                        pagePadding,
+                        20 * scale,
+                      ),
                       itemCount: _items.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      separatorBuilder: (_, _) =>
+                          SizedBox(height: 12 * scale),
                       itemBuilder: (context, index) {
                         final item = _items[index];
                         return _ListItemCard(
@@ -326,35 +335,44 @@ class _ListaBackendPageState extends State<ListaBackendPage> {
 
   Widget _buildHeader() => Column(
     children: [
-      Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _activeList?.name ?? 'Minha lista',
-                  style: ListaStyle.titleStyle,
+      Builder(
+        builder: (context) {
+          final scale = ResponsiveLayout.scale(context);
+          return Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _activeList?.name ?? 'Minha lista',
+                      style: ListaStyle.titleStyle.copyWith(
+                        fontSize: 24 * scale,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _items.isEmpty
+                          ? 'Nenhum item adicionado'
+                          : '$_totalItems ${_totalItems == 1 ? 'item' : 'itens'} na lista',
+                      style: ListaStyle.subtitleStyle.copyWith(
+                        fontSize: 13 * scale,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  _items.isEmpty
-                      ? 'Nenhum item adicionado'
-                      : '$_totalItems ${_totalItems == 1 ? 'item' : 'itens'} na lista',
-                  style: ListaStyle.subtitleStyle,
+              ),
+              TextButton.icon(
+                onPressed: _working ? null : _showLists,
+                icon: Icon(Icons.bookmarks_outlined, size: 18 * scale),
+                label: Text('Listas (${_lists.length})'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primaryGreen,
                 ),
-              ],
-            ),
-          ),
-          TextButton.icon(
-            onPressed: _working ? null : _showLists,
-            icon: const Icon(Icons.bookmarks_outlined, size: 18),
-            label: Text('Listas (${_lists.length})'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primaryGreen,
-            ),
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
       if (_items.isNotEmpty)
         Align(

@@ -3,6 +3,7 @@ import 'home_backend_page.dart';
 import 'lista_backend_page.dart';
 import 'comparar_backend_page.dart';
 import 'perfil_backend_page.dart';
+import '../widgets/responsive_layout.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -46,13 +47,53 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    final useRail = ResponsiveLayout.getTabletLayout(context);
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        items: _navItems,
-        onTap: (index) => setState(() => _currentIndex = index),
+      body: Row(
+        children: [
+          if (useRail) ...[
+            NavigationRail(
+              selectedIndex: _currentIndex,
+              onDestinationSelected: (index) =>
+                  setState(() => _currentIndex = index),
+              labelType: NavigationRailLabelType.all,
+              destinations: const [
+                NavigationRailDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: Text('Início'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.list_alt_outlined),
+                  selectedIcon: Icon(Icons.list_alt),
+                  label: Text('Lista'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.bar_chart_outlined),
+                  selectedIcon: Icon(Icons.bar_chart),
+                  label: Text('Comparar'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
+                  label: Text('Perfil'),
+                ),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+          ],
+          Expanded(
+            child: IndexedStack(index: _currentIndex, children: _pages),
+          ),
+        ],
       ),
+      bottomNavigationBar: useRail
+          ? null
+          : BottomNavigationBar(
+              currentIndex: _currentIndex,
+              items: _navItems,
+              onTap: (index) => setState(() => _currentIndex = index),
+            ),
     );
   }
 }

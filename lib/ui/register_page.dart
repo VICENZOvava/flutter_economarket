@@ -6,6 +6,7 @@ import '../style/colors.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/ecomarket_logo.dart';
 import '../widgets/green_button.dart';
+import '../widgets/responsive_layout.dart';
 import 'main_navigation.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -78,7 +79,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ResponsiveFormFrame(
+          child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(28, 20, 28, 30),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,6 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 onPressed: _isLoading ? null : _register,
               ),
             ],
+            ),
           ),
         ),
       ),

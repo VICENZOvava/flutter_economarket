@@ -8,6 +8,7 @@ import '../style/colors.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/ecomarket_logo.dart';
 import '../widgets/green_button.dart';
+import '../widgets/responsive_layout.dart';
 import 'forgot_password_page.dart';
 import 'main_navigation.dart';
 import 'register_page.dart';
@@ -87,7 +88,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ResponsiveFormFrame(
+          child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(28, 20, 28, 30),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,6 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),

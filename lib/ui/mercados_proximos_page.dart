@@ -8,6 +8,7 @@ import '../services/api_client.dart';
 import '../services/localizacao_service.dart';
 import '../style/colors.dart';
 import '../style/home_style.dart';
+import '../widgets/responsive_layout.dart';
 
 class MercadosProximosPage extends StatefulWidget {
   final List<Market> mercados;
@@ -152,6 +153,8 @@ class _MercadosProximosPageState extends State<MercadosProximosPage> {
 
   @override
   Widget build(BuildContext context) {
+    final pagePadding = ResponsiveLayout.pagePadding(context);
+    final scale = ResponsiveLayout.scale(context);
     final semMercadosProximos =
         !_carregando && _posicao != null && _proximos.isEmpty;
     final mercadosExibidos = _posicao == null
@@ -166,10 +169,15 @@ class _MercadosProximosPageState extends State<MercadosProximosPage> {
         child: _carregando
             ? const Center(child: CircularProgressIndicator())
             : ListView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                padding: EdgeInsets.fromLTRB(
+                  pagePadding,
+                  20 * scale,
+                  pagePadding,
+                  28 * scale,
+                ),
                 children: [
                   _buildResumo(),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16 * scale),
                   if (_mensagem != null)
                     _buildAviso(_mensagem!, mostrarTentarNovamente: true)
                   else if (semMercadosProximos)
@@ -195,7 +203,7 @@ class _MercadosProximosPageState extends State<MercadosProximosPage> {
 
   Widget _buildResumo() => Container(
     width: double.infinity,
-    padding: const EdgeInsets.all(16),
+    padding: EdgeInsets.all(16 * ResponsiveLayout.scale(context)),
     decoration: HomeStyle.cardDecoration,
     child: Row(
       children: [
@@ -248,8 +256,8 @@ class _MercadosProximosPageState extends State<MercadosProximosPage> {
       child: Row(
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 44 * ResponsiveLayout.scale(context),
+            height: 44 * ResponsiveLayout.scale(context),
             decoration: BoxDecoration(
               color: const Color(0xFFE8F5E9),
               borderRadius: BorderRadius.circular(12),

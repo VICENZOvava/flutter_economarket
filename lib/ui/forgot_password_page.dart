@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../style/colors.dart';
 import '../widgets/ecomarket_logo.dart';
 import '../widgets/green_button.dart';
+import '../widgets/responsive_layout.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -39,7 +40,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ResponsiveFormFrame(
+          child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(28, 20, 28, 30),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,6 +155,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),

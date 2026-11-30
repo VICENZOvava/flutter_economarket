@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/localizacao_service.dart';
 import '../style/colors.dart';
 import '../style/comparar_style.dart';
+import '../widgets/responsive_layout.dart';
 
 class CompararBackendPage extends StatefulWidget {
   const CompararBackendPage({super.key});
@@ -180,6 +181,8 @@ class _CompararBackendPageState extends State<CompararBackendPage> {
 
   @override
   Widget build(BuildContext context) {
+    final pagePadding = ResponsiveLayout.pagePadding(context);
+    final scale = ResponsiveLayout.scale(context);
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -219,15 +222,25 @@ class _CompararBackendPageState extends State<CompararBackendPage> {
         child: RefreshIndicator(
           onRefresh: _loadComparison,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            padding: EdgeInsets.fromLTRB(
+              pagePadding,
+              12,
+              pagePadding,
+              24 * scale,
+            ),
             children: [
-              Text('Comparar preços', style: CompararStyle.titleStyle),
+              Text(
+                'Comparar preços',
+                style: CompararStyle.titleStyle.copyWith(fontSize: 24 * scale),
+              ),
               const SizedBox(height: 4),
               Text(
                 list == null
                     ? 'Nenhuma lista cadastrada'
                     : '${list.name} · ${list.items.length} produtos · ${_markets.length} mercados',
-                style: CompararStyle.subtitleStyle,
+                style: CompararStyle.subtitleStyle.copyWith(
+                  fontSize: 13 * scale,
+                ),
               ),
               const SizedBox(height: 16),
               if (list == null || list.items.isEmpty)

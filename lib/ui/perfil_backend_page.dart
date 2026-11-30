@@ -9,6 +9,7 @@ import '../style/colors.dart';
 import '../style/perfil_style.dart';
 import 'login_screen.dart';
 import 'mercados_proximos_page.dart';
+import '../widgets/responsive_layout.dart';
 
 const Map<int, String> _marketLogoAssets = {
   8: 'assets/icones-mercados/spassosabores.png',
@@ -192,6 +193,8 @@ class _PerfilBackendPageState extends State<PerfilBackendPage> {
 
   @override
   Widget build(BuildContext context) {
+    final pagePadding = ResponsiveLayout.pagePadding(context);
+    final scale = ResponsiveLayout.scale(context);
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -231,16 +234,16 @@ class _PerfilBackendPageState extends State<PerfilBackendPage> {
             children: [
               _buildHeader(),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                padding: EdgeInsets.fromLTRB(pagePadding, 20, pagePadding, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildStatsRow(totalItems),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16 * scale),
                     _buildMarketsCard(),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16 * scale),
                     _buildMenuList(),
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24 * scale),
                     _buildBrandFooter(),
                   ],
                 ),
@@ -254,9 +257,16 @@ class _PerfilBackendPageState extends State<PerfilBackendPage> {
 
   Widget _buildHeader() {
     final user = _user;
+    final pagePadding = ResponsiveLayout.pagePadding(context);
+    final scale = ResponsiveLayout.scale(context);
     return Container(
       width: double.infinity,
-      padding: PerfilStyle.headerPadding,
+      padding: EdgeInsets.fromLTRB(
+        pagePadding,
+        24 * scale,
+        pagePadding,
+        32 * scale,
+      ),
       decoration: PerfilStyle.headerDecoration,
       child: Row(
         children: [
@@ -264,8 +274,8 @@ class _PerfilBackendPageState extends State<PerfilBackendPage> {
             clipBehavior: Clip.none,
             children: [
               Container(
-                width: 68,
-                height: 68,
+                width: 68 * scale,
+                height: 68 * scale,
                 decoration: BoxDecoration(
                   color: AppColors.primaryGreenLight,
                   shape: BoxShape.circle,
@@ -273,14 +283,14 @@ class _PerfilBackendPageState extends State<PerfilBackendPage> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: _profilePhoto == null
-                    ? const Icon(Icons.person, color: Colors.white, size: 36)
+                    ? Icon(Icons.person, color: Colors.white, size: 36 * scale)
                     : Image.memory(
                         _profilePhoto!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const Icon(
+                        errorBuilder: (_, _, _) => Icon(
                           Icons.person,
                           color: Colors.white,
-                          size: 36,
+                          size: 36 * scale,
                         ),
                       ),
               ),
@@ -294,30 +304,38 @@ class _PerfilBackendPageState extends State<PerfilBackendPage> {
                     tooltip: 'Editar foto de perfil',
                     onPressed: _changePhoto,
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.photo_camera_outlined,
                       color: AppColors.primaryGreen,
-                      size: 18,
+                      size: 18 * scale,
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14 * scale),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(user?.name ?? 'Usuário', style: PerfilStyle.nameStyle),
+                Text(
+                  user?.name ?? 'Usuário',
+                  style: PerfilStyle.nameStyle.copyWith(fontSize: 18 * scale),
+                ),
                 const SizedBox(height: 2),
-                Text(user?.email ?? '', style: PerfilStyle.emailStyle),
+                Text(
+                  user?.email ?? '',
+                  style: PerfilStyle.emailStyle.copyWith(fontSize: 13 * scale),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   user?.provider == 'GOOGLE'
                       ? 'Conta Google'
                       : 'Conta EconoMarket',
-                  style: PerfilStyle.ratingLabelStyle,
+                  style: PerfilStyle.ratingLabelStyle.copyWith(
+                    fontSize: 13 * scale,
+                  ),
                 ),
               ],
             ),
@@ -333,6 +351,7 @@ class _PerfilBackendPageState extends State<PerfilBackendPage> {
   }
 
   Widget _buildStatsRow(int totalItems) {
+    final scale = ResponsiveLayout.scale(context);
     final stats = [
       _StatItem(
         value: '${_lists.length}',
@@ -355,23 +374,27 @@ class _PerfilBackendPageState extends State<PerfilBackendPage> {
           .map(
             (stat) => Expanded(
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16,
-                  horizontal: 4,
+                margin: EdgeInsets.symmetric(horizontal: 4 * scale),
+                padding: EdgeInsets.symmetric(
+                  vertical: 16 * scale,
+                  horizontal: 4 * scale,
                 ),
                 decoration: PerfilStyle.statCardDecoration,
                 child: Column(
                   children: [
                     Text(
                       stat.value,
-                      style: PerfilStyle.statValueStyle(stat.color),
+                      style: PerfilStyle.statValueStyle(
+                        stat.color,
+                      ).copyWith(fontSize: 19 * scale),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       stat.label,
                       textAlign: TextAlign.center,
-                      style: PerfilStyle.statLabelStyle,
+                      style: PerfilStyle.statLabelStyle.copyWith(
+                        fontSize: 11 * scale,
+                      ),
                     ),
                   ],
                 ),
@@ -421,62 +444,71 @@ class _PerfilBackendPageState extends State<PerfilBackendPage> {
               style: PerfilStyle.menuSubtitleStyle,
             )
           else
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _markets.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                crossAxisSpacing: 6,
-                mainAxisSpacing: 8,
-                mainAxisExtent: 86,
-              ),
-              itemBuilder: (context, index) {
-                final market = _markets[index];
-                final initials = market.name
-                    .split(RegExp(r'\s+'))
-                    .where((part) => part.isNotEmpty)
-                    .take(2)
-                    .map((part) => part[0].toUpperCase())
-                    .join();
-                final logoAsset = _marketLogoAssets[market.id];
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: PerfilStyle.favoriteMarketBadgeDecoration(
-                        const Color(0xFF2E7D32),
-                      ),
-                    clipBehavior: Clip.antiAlias,
-                      alignment: Alignment.center,
-                      child: logoAsset == null
-                          ? Text(
-                              initials,
-                              style: PerfilStyle.favoriteMarketInitialsStyle,
-                            )
-                          : Image.asset(
-                              logoAsset,
-                              width: 48,
-                              height: 48,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => Text(
-                                initials,
-                                style:
-                                    PerfilStyle.favoriteMarketInitialsStyle,
-                              ),
-                            ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final logoSize = constraints.maxWidth >= 600 ? 60.0 : 48.0;
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _markets.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: ResponsiveLayout.marketGridColumns(
+                      constraints.maxWidth,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      market.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: PerfilStyle.favoriteMarketLabelStyle,
-                    ),
-                  ],
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: logoSize + 40,
+                  ),
+                  itemBuilder: (context, index) {
+                    final market = _markets[index];
+                    final initials = market.name
+                        .split(RegExp(r'\s+'))
+                        .where((part) => part.isNotEmpty)
+                        .take(2)
+                        .map((part) => part[0].toUpperCase())
+                        .join();
+                    final logoAsset = _marketLogoAssets[market.id];
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: logoSize,
+                          height: logoSize,
+                          decoration:
+                              PerfilStyle.favoriteMarketBadgeDecoration(
+                            const Color(0xFF2E7D32),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          alignment: Alignment.center,
+                          child: logoAsset == null
+                              ? Text(
+                                  initials,
+                                  style: PerfilStyle
+                                      .favoriteMarketInitialsStyle,
+                                )
+                              : Image.asset(
+                                  logoAsset,
+                                  width: logoSize,
+                                  height: logoSize,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Text(
+                                    initials,
+                                    style: PerfilStyle
+                                        .favoriteMarketInitialsStyle,
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          market.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: PerfilStyle.favoriteMarketLabelStyle,
+                        ),
+                      ],
+                    );
+                  },
                 );
               },
             ),

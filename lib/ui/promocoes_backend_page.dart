@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../style/colors.dart';
 import '../style/promocoes_style.dart';
+import '../widgets/responsive_layout.dart';
 
 class PromocoesBackendPage extends StatefulWidget {
   const PromocoesBackendPage({super.key});
@@ -86,6 +87,8 @@ class _PromocoesBackendPageState extends State<PromocoesBackendPage> {
   @override
   Widget build(BuildContext context) {
     final offers = _filtered;
+    final pagePadding = ResponsiveLayout.pagePadding(context);
+    final scale = ResponsiveLayout.scale(context);
     return Scaffold(
       backgroundColor: AppColors.cardWhite,
       body: SafeArea(
@@ -93,47 +96,56 @@ class _PromocoesBackendPageState extends State<PromocoesBackendPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: EdgeInsets.fromLTRB(pagePadding, 12, pagePadding, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Promoções', style: PromocoesStyle.titleStyle),
+                  Text(
+                    'Promoções',
+                    style: PromocoesStyle.titleStyle.copyWith(
+                      fontSize: 24 * scale,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     '${_offers.length} ofertas disponíveis',
-                    style: PromocoesStyle.subtitleStyle,
+                    style: PromocoesStyle.subtitleStyle.copyWith(
+                      fontSize: 13 * scale,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16 * scale),
             if (!_loading && _error == null && _categories.length > 1)
               SizedBox(
-                height: 40,
+                height: 40 * scale,
                 child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.symmetric(horizontal: pagePadding),
                   scrollDirection: Axis.horizontal,
                   itemCount: _categories.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => SizedBox(width: 8 * scale),
                   itemBuilder: (context, index) {
                     final category = _categories[index];
                     final active = category == _selectedCategory;
                     return GestureDetector(
                       onTap: () => setState(() => _selectedCategory = category),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: EdgeInsets.symmetric(horizontal: 16 * scale),
                         alignment: Alignment.center,
                         decoration: PromocoesStyle.filterChipDecoration(active),
                         child: Text(
                           category,
-                          style: PromocoesStyle.filterChipTextStyle(active),
+                          style: PromocoesStyle.filterChipTextStyle(
+                            active,
+                          ).copyWith(fontSize: 13 * scale),
                         ),
                       ),
                     );
                   },
                 ),
               ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16 * scale),
             Expanded(child: _buildContent(offers)),
           ],
         ),
@@ -142,6 +154,8 @@ class _PromocoesBackendPageState extends State<PromocoesBackendPage> {
   }
 
   Widget _buildContent(List<ProductOffer> offers) {
+    final pagePadding = ResponsiveLayout.pagePadding(context);
+    final scale = ResponsiveLayout.scale(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return _MessageState(
@@ -156,9 +170,9 @@ class _PromocoesBackendPageState extends State<PromocoesBackendPage> {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: EdgeInsets.fromLTRB(pagePadding, 0, pagePadding, 20 * scale),
       itemCount: offers.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => SizedBox(height: 12 * scale),
       itemBuilder: (context, index) => _PromotionCard(
         offer: offers[index],
         onAdd: () => _add(offers[index]),
@@ -176,16 +190,17 @@ class _PromotionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final discount = offer.discountPercent;
+    final scale = ResponsiveLayout.scale(context);
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.all(10 * scale),
       decoration: PromocoesStyle.cardDecoration,
       child: Row(
         children: [
           Stack(
             children: [
               Container(
-                width: 72,
-                height: 72,
+                width: 72 * scale,
+                height: 72 * scale,
                 decoration: BoxDecoration(
                   color: AppColors.divider,
                   borderRadius: BorderRadius.circular(12),
@@ -215,7 +230,7 @@ class _PromotionCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12 * scale),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

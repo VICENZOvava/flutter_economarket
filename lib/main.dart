@@ -8,6 +8,7 @@ import 'services/firebase_google_auth_service.dart';
 import 'style/theme.dart';
 import 'ui/login_screen.dart';
 import 'ui/main_navigation.dart';
+import 'widgets/responsive_layout.dart';
 
 Future<void> main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +30,9 @@ class EconoMarketApp extends StatelessWidget {
       title: 'EconoMarket',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      builder: (context, child) => ResponsiveAppFrame(
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: isAuthenticated ? const MainNavigation() : const LoginScreen(),
     );
   }
