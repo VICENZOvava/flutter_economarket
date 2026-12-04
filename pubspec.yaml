@@ -35,21 +35,21 @@ flutter:
 
 flutter_native_splash:
   color: "#0E7A38"
-  image: "assets/Ícone do app (1024 px)@1x.png"
+  image: "assets/icon/icon.png"
   branding: "assets/ecomarket_splash_branding.png"
   branding_bottom_padding: 32
   fullscreen: true
   web: true
   android_12:
     color: "#0E7A38"
-    image: "assets/Ícone do app (1024 px)@1x.png"
+    image: "assets/icon/android12_splash.png"
     icon_background_color: "#0E7A38"
     branding: "assets/ecomarket_splash_branding.png"
 
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icon/icon.png"
+  image_path: "assets/Ícone do app (1024 px)@1x.png"
   adaptive_icon_background: "#0E7A38"
-  adaptive_icon_foreground: "assets/icon/icon.png"
+  adaptive_icon_foreground: "assets/Ícone do app (1024 px)@1x.png"
   remove_alpha_ios: true
