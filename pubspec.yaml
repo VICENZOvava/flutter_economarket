@@ -35,7 +35,7 @@ flutter:
 
 flutter_native_splash:
   color: "#2D6D2E"
-  image: "assets/icon/icon.png"
+  image: "assets/icon/splash_logo.png"
   branding: "assets/ecomarket_splash_branding.png"
   branding_bottom_padding: 32
   fullscreen: true
